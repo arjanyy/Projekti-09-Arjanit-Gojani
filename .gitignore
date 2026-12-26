@@ -1,0 +1,22 @@
+# Skedarët e krijuar gjatë ndërtimit me Maven
+target/
+
+# Konfigurimi lokal dhe skedarët me çelësa
+.env
+.env.*
+!.env.example
+*.p12
+*.jks
+*.key
+konfigurimi-lokal/
+
+# Konfigurime private dhe skedarë të mjedisit të zhvillimit
+konfigurimi-lan/
+*.env
+*.crt
+*.pem
+*.log
+.vscode/
+.github/modernize/
+dokumentacioni/*.zip
+dokumentacioni/orari-i-provimeve.pdf
