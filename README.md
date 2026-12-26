@@ -85,16 +85,14 @@ unset PROJECT09_ADMIN_PASSWORD
 
 ## 3. Përgatit certifikatën TLS
 
-Krijo keystore-in me çelësin privat te serveri dhe truststore-in me certifikatën që do të përdorin klientët. Për një demonstrim në të njëjtin kompjuter, certifikata më poshtë mbulon `127.0.0.1` dhe `localhost`.
+Krijo keystore-in me çelësin privat te serveri. Për një demonstrim në të njëjtin kompjuter, certifikata më poshtë mbulon `127.0.0.1` dhe `localhost`.
 
 ```bash
 mkdir -p konfigurimi-lokal
 chmod 700 konfigurimi-lokal
 export PROJECT09_KEYSTORE="$PWD/konfigurimi-lokal/serveri.p12"
-export PROJECT09_TRUSTSTORE="$PWD/konfigurimi-lokal/klienti-trust.p12"
 read -r -s -p 'Fjalëkalimi i keystore-it: ' PROJECT09_KEYSTORE_PASSWORD; printf '\n'
-read -r -s -p 'Fjalëkalimi i truststore-it: ' PROJECT09_TRUSTSTORE_PASSWORD; printf '\n'
-export PROJECT09_KEYSTORE_PASSWORD PROJECT09_TRUSTSTORE_PASSWORD
+export PROJECT09_KEYSTORE_PASSWORD
 
 keytool -genkeypair -alias projekti09 -keyalg RSA -keysize 2048 -validity 365 \
   -dname 'CN=localhost' -ext 'SAN=dns:localhost,ip:127.0.0.1' \
@@ -102,12 +100,9 @@ keytool -genkeypair -alias projekti09 -keyalg RSA -keysize 2048 -validity 365 \
 
 keytool -exportcert -rfc -alias projekti09 -keystore "$PROJECT09_KEYSTORE" \
   -storepass:env PROJECT09_KEYSTORE_PASSWORD -file konfigurimi-lokal/serveri.crt
-
-keytool -importcert -alias projekti09 -file konfigurimi-lokal/serveri.crt \
-  -storetype PKCS12 -keystore "$PROJECT09_TRUSTSTORE" -storepass:env PROJECT09_TRUSTSTORE_PASSWORD
 ```
 
-Kontrollo gjurmën e certifikatës së krijuar para se ta pranosh importin. Keystore-i dhe truststore-i kërkojnë fjalëkalime me të paktën gjashtë karaktere. Kur klientët punojnë në rrjet, përfshi emrin DNS ose IP-në reale të serverit te `SAN`, shpërndaj truststore-in te klientët dhe vendos `PROJECT09_BIND` në adresën e ndërfaqes së serverit. Çelësi privat mbahet në kompjuterin e serverit.
+Përdor të paktën gjashtë karaktere për fjalëkalimin e serverit. Klienti lexon automatikisht certifikatën publike nga `konfigurimi-lokal/serveri.crt`. Kur skedari mungon, klienti përdor verifikimin standard të Java-s. Për një server me certifikatë të vetën, kopjo te klientët vetëm `serveri.crt` përmes një kanali të sigurt. Mbaje çelësin privat `serveri.p12` në server. Për lidhje në rrjet, përfshi emrin DNS ose IP-në e serverit te `SAN` dhe cakto `PROJECT09_BIND` në adresën e serverit.
 
 ## 4. Nis serverin dhe klientin
 
@@ -119,13 +114,13 @@ mvn -pl serveri exec:java
 
 Serveri mund ta lexojë konfigurimin lokal nga `konfigurimi-lokal/serveri.properties`, në formatin `EMRI=vlera`. Mbaje skedarin privat. Për lidhjen JDBC, serveri përdor grupin `PROJECT09_DB_URL`, `PROJECT09_DB_USER` dhe `PROJECT09_DB_PASSWORD` nga mjedisi kur të tre janë caktuar, përndryshe përdor grupin e plotë nga skedari. E njëjta rregull vlen për `PROJECT09_KEYSTORE` dhe `PROJECT09_KEYSTORE_PASSWORD`.
 
-Në një terminal tjetër me mjedis grafik, nga e njëjta rrënjë, nis klientin. Në formular cakto rrugën e `konfigurimi-lokal/klienti-trust.p12`, fjalëkalimin e truststore-it dhe kredencialet e administratorit. Mund të nisësh disa klientë në terminale të veçanta.
+Në një terminal tjetër me mjedis grafik, nga e njëjta rrënjë, nis klientin. Kontrollo adresën dhe portin, pastaj fut emrin e përdoruesit dhe fjalëkalimin. Mund të nisësh disa klientë në terminale të veçanta.
 
 ```bash
 mvn -pl klienti javafx:run
 ```
 
-Formulari mund t’i marrë paraprakisht adresën, portin dhe truststore-in nga `PROJECT09_HOST`, `PROJECT09_PORT`, `PROJECT09_TRUSTSTORE` dhe `PROJECT09_TRUSTSTORE_PASSWORD`. Me klientin në një kompjuter tjetër, ndërto projektin edhe atje dhe cakto adresën e serverit që përputhet me certifikatën.
+Formulari mund t’i marrë paraprakisht adresën dhe portin nga `PROJECT09_HOST` dhe `PROJECT09_PORT`. Me klientin në një kompjuter tjetër, ndërto projektin edhe atje dhe cakto adresën e serverit që përputhet me certifikatën.
 
 Në JDK 25, JavaFX 17 mund të shfaqë paralajmërime për API-të native gjatë nisjes. Nisja e ndërfaqes dhe regjistrimi i një vote u verifikuan me këtë konfigurim.
 
@@ -136,7 +131,7 @@ Në JDK 25, JavaFX 17 mund të shfaqë paralajmërime për API-të native gjatë
 3. Hyr si anëtar. Zgjidh mbledhjen, konfirmo pjesëmarrjen dhe shkarko materialin e një pike. Sekretari e hap votimin. Zgjidh **Për**, **Kundër** ose **Abstenim**. Seancat e autorizuara përditësojnë totalet automatikisht.
 4. Sekretari mbyll çdo pikë, gjeneron procesverbalin dhe arkivon mbledhjen. Nga **Arkivi** kërko sipas titullit, tekstit të një vendimi ose datave të mbledhjes. Mund të shikosh vendimet dhe ta ruash procesverbalin si skedar teksti.
 
-Kur lidhja ndërpritet, klienti kthehet te identifikimi dhe ruan adresën, portin, rrugën e truststore-it dhe emrin e përdoruesit. Pas hyrjes së re, zgjedhja e votës që MySQL ka konfirmuar shfaqet te pika. Koha e mbledhjes paraqitet në zonën lokale të klientit. Procesverbali përdor UTC. Lejohen deri në 100 pika dhe 500 ftesa për mbledhje, si dhe 4 MiB për material.
+Kur lidhja ndërpritet, klienti kthehet te identifikimi dhe ruan adresën, portin dhe emrin e përdoruesit. Pas hyrjes së re, zgjedhja e votës që MySQL ka konfirmuar shfaqet te pika. Koha e mbledhjes paraqitet në zonën lokale të klientit. Procesverbali përdor UTC. Lejohen deri në 100 pika dhe 500 ftesa për mbledhje, si dhe 4 MiB për material.
 
 ## 6. Ekzekuto testet
 

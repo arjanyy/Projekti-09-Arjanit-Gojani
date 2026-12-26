@@ -43,7 +43,10 @@ class WorkflowIT {
         var keystore = directory.resolve("serveri.p12");
         newKeyStore(keystore);
         var tls = Tls.server(keystore, SECRET.toCharArray());
-        trust = Tls.client(keystore, SECRET.toCharArray());
+        var certificate = directory.resolve("serveri.crt");
+        var keys = java.security.KeyStore.getInstance(keystore.toFile(), SECRET.toCharArray());
+        java.nio.file.Files.write(certificate, keys.getCertificate("prova").getEncoded());
+        trust = Tls.client(certificate);
         adminName = PREFIX + "admin";
         new AuthService(store, new PasswordHasher()).bootstrap(adminName, "Administratori i provës", SECRET);
         server = new TcpServer(tls, new InetSocketAddress("127.0.0.1", 0), 40, store);

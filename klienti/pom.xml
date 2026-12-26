@@ -32,6 +32,7 @@
                 <artifactId>javafx-maven-plugin</artifactId>
                 <version>0.0.8</version>
                 <configuration>
+                    <workingDirectory>${project.basedir}/..</workingDirectory>
                     <mainClass>edu.fakulteti.projekti09.klienti.FacultyApp</mainClass>
                 </configuration>
             </plugin>

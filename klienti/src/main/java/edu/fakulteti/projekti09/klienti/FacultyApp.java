@@ -3,7 +3,6 @@ package edu.fakulteti.projekti09.klienti;
 import edu.fakulteti.projekti09.protokolli.SocketClient;
 import edu.fakulteti.projekti09.protokolli.Tls;
 import java.nio.file.Path;
-import java.util.Arrays;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -41,7 +40,6 @@ public final class FacultyApp extends Application {
     private long generation;
     private String lastHost = System.getenv().getOrDefault("PROJECT09_HOST", "127.0.0.1");
     private String lastPort = System.getenv().getOrDefault("PROJECT09_PORT", "9443");
-    private String lastTruststore = System.getenv().getOrDefault("PROJECT09_TRUSTSTORE", "");
     private String lastUsername = "";
 
     public static void main(String[] args) { launch(args); }
@@ -111,19 +109,13 @@ public final class FacultyApp extends Application {
 
         var host = new TextField(lastHost);
         var port = new TextField(lastPort);
-        var trust = new TextField(lastTruststore);
-        var trustPassword = new PasswordField();
         var user = new TextField(lastUsername);
         var password = new PasswordField();
-        trust.setPromptText("Rruga e truststore-it (.p12)");
-        trustPassword.setPromptText("Sipas konfigurimit të klientit");
         var form = Ui.form();
         Ui.field(form, 0, "Serveri", host);
         Ui.field(form, 1, "Porti", port);
-        Ui.field(form, 2, "Truststore", trust);
-        Ui.field(form, 3, "Fjalëkalimi i truststore-it", trustPassword);
-        Ui.field(form, 4, "Përdoruesi", user);
-        Ui.field(form, 5, "Fjalëkalimi", password);
+        Ui.field(form, 2, "Përdoruesi", user);
+        Ui.field(form, 3, "Fjalëkalimi", password);
 
         var submit = new Button("Identifikohu");
         submit.getStyleClass().add("primary");
@@ -140,24 +132,18 @@ public final class FacultyApp extends Application {
 
             lastHost = host.getText().strip();
             lastPort = Integer.toString(number);
-            lastTruststore = trust.getText().strip();
             lastUsername = user.getText().strip();
-            String configuredTrustPassword = trustPassword.getText().isEmpty()
-                ? System.getenv().getOrDefault("PROJECT09_TRUSTSTORE_PASSWORD", "") : trustPassword.getText();
-            if (lastHost.isEmpty() || lastTruststore.isEmpty() || lastUsername.isEmpty() || password.getText().isEmpty()) {
-                notice("Plotëso serverin, truststore-in, përdoruesin dhe fjalëkalimin.");
+            if (lastHost.isEmpty() || lastUsername.isEmpty() || password.getText().isEmpty()) {
+                notice("Plotëso serverin, përdoruesin dhe fjalëkalimin.");
                 return;
             }
-            char[] trustSecret = configuredTrustPassword.toCharArray();
             var credentials = new Credentials(lastUsername, password.getText());
             password.clear();
-            trustPassword.clear();
             submit.setDisable(true);
             notice("Duke u lidhur me serverin…");
             long ticket = ++generation;
             String address = lastHost;
-            String trustPath = lastTruststore;
-            background.execute(() -> connect(ticket, address, number, trustPath, trustSecret, credentials, submit));
+            background.execute(() -> connect(ticket, address, number, credentials, submit));
         });
 
         var card = new VBox(10, Ui.title("Mbledhjet e fakultetit"), form, submit);
@@ -169,10 +155,10 @@ public final class FacultyApp extends Application {
         notice(message);
     }
 
-    private void connect(long ticket, String host, int port, String trust, char[] secret, Credentials credentials,
+    private void connect(long ticket, String host, int port, Credentials credentials,
                          Button submit) {
         try {
-            var tls = Tls.client(Path.of(trust), secret);
+            var tls = Tls.client(Path.of("konfigurimi-lokal/serveri.crt"));
             SocketClient connected = SocketClient.connect(host, port, tls, event -> Platform.runLater(() -> {
                 if (generation == ticket && meetings != null) meetings.voteEvent(event.snapshot());
             }), reason -> Platform.runLater(() -> {
@@ -196,11 +182,9 @@ public final class FacultyApp extends Application {
         } catch (Exception ex) {
             Platform.runLater(() -> {
                 if (generation != ticket) return;
-                notice("Lidhja TLS dështoi. Kontrollo adresën, certifikatën dhe truststore-in.");
+                notice("Lidhja TLS dështoi. Kontrollo adresën dhe certifikatën e serverit.");
                 submit.setDisable(false);
             });
-        } finally {
-            Arrays.fill(secret, '\0');
         }
     }
 

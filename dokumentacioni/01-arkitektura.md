@@ -172,7 +172,7 @@ classDiagram
 
 ## 4. Protokolli dhe lidhja
 
-- Serveri pranon lidhje me `ServerSocket` dhe klienti lidhet me `Socket`. Implementimet TLS të këtyre klasave mbrojnë fjalëkalimet dhe materialet gjatë transmetimit. Klienti verifikon certifikatën dhe emrin e serverit. Çelësat, truststore-i dhe fjalëkalimet e tyre konfigurohen jashtë kodit.
+- Serveri pranon lidhje me `ServerSocket` dhe klienti lidhet me `Socket`. Implementimet TLS të këtyre klasave mbrojnë fjalëkalimet dhe materialet gjatë transmetimit. Klienti verifikon certifikatën dhe emrin e serverit. Klienti lexon automatikisht certifikatën publike nga `konfigurimi-lokal/serveri.crt`. Çelësi privat mbetet te serveri.
 - Çdo mesazh ka një prefiks 32-bitësh me gjatësinë dhe përmban një objekt Java të serializuar. Marrësi kontrollon gjatësinë, me kufi 5 MiB, para alokimit. `ObjectInputFilter` lejon tipat e protokollit dhe kufizon thellësinë, referencat dhe madhësinë e vargjeve. Kornizat e pavlefshme mbyllin lidhjen, ndërsa kërkesat e lexueshme me të dhëna të pavlefshme marrin përgjigje me kod gabimi dhe tekst shqip.
 - Serveri ia kalon çdo lidhje të pranuar një pool-i të kufizuar me `ExecutorService`. Seanca i përpunon kërkesat në rendin e marrjes. Një shkrues i vetëm për secilën lidhje dërgon përgjigjet dhe njoftimet nga e njëjta radhë.
 - Klienti lexon mesazhet në sfond. Identifikuesi i kërkesës lidh një përgjigje me veprimin përkatës, ndërsa njoftimet e votimit i dorëzohen pamjes së duhur përmes `Platform.runLater`.
