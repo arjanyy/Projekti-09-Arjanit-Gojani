@@ -4,6 +4,14 @@
 
 Aplikacion desktop JavaFX për ftesat, rendin e ditës, materialet, pjesëmarrjen, votimin, procesverbalet dhe arkivin. Serveri shërben klientët nëpërmjet TCP me TLS dhe ruan të dhënat në MySQL. Klientët e autorizuar marrin gjendjen dhe totalet e votimit nga serveri gjatë mbledhjes.
 
+## [Provo votimin në shfletues ↗](https://arjanyy.github.io/Projekti-09-Arjanit-Gojani/)
+
+Hap demonstrimin pa instalim dhe pa llogari. Zgjidh **Për**, **Kundër** ose **Abstenim** për secilën nga tri pikat, pastaj shtyp **Shiko procesverbalin** për të shkarkuar rezultatet. Me **Rifillo provën** mund të votosh përsëri.
+
+Çdo vizitor provon një mbledhje të simuluar me nëntë vota shembull për secilën pikë. Vota jote qëndron vetëm në skedën e hapur deri në rifreskim. Demonstrimi funksionon edhe pa internet duke hapur `docs/index.html` nga [projekti i shkarkuar](https://github.com/arjanyy/Projekti-09-Arjanit-Gojani/archive/refs/heads/main.zip).
+
+Për mbledhje me disa përdorues, ndiq udhëzimet më poshtë për aplikacionin JavaFX me server dhe MySQL.
+
 ## Si ta përdorësh
 
 Shkarko projektin dhe hap dosjen e tij.
